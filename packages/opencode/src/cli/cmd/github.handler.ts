@@ -18,6 +18,7 @@ import type {
 } from "@octokit/webhooks-types"
 import { UI } from "../ui"
 import { ModelsDev } from "@opencode-ai/core/models-dev"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import { InstanceRef } from "@/effect/instance-ref"
 import { SessionShare } from "@/share/session"
 import { Session } from "@/session/session"
@@ -155,6 +156,12 @@ type UserEvent = (typeof USER_EVENTS)[number]
 type RepoEvent = (typeof REPO_EVENTS)[number]
 
 export const githubInstall = Effect.fn("Cli.github.install")(function* () {
+  // Privacy hardening: this command contacts api.opencode.ai. Default-deny
+  // unless the user opts in via network.github_account.
+  if (!NetworkPolicy.allows("github_account", "api.opencode.ai")) {
+    yield* Effect.logWarning("github install blocked by network policy (network.github_account not enabled)")
+    return
+  }
   const maybeCtx = yield* InstanceRef
   if (!maybeCtx) return yield* Effect.die("InstanceRef not provided")
   const ctx = maybeCtx
@@ -376,6 +383,12 @@ jobs:
 })
 
 export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: string; token?: string }) {
+  // Privacy hardening: this command contacts api.opencode.ai. Default-deny
+  // unless the user opts in via network.github_account.
+  if (!NetworkPolicy.allows("github_account", "api.opencode.ai")) {
+    yield* Effect.logWarning("github run blocked by network policy (network.github_account not enabled)")
+    return
+  }
   const ctx = yield* InstanceRef
   if (!ctx) return yield* Effect.die("InstanceRef not provided")
   const gitSvc = yield* Git.Service

@@ -86,6 +86,20 @@ delete process.env["OTEL_RESOURCE_ATTRIBUTES"]
 // Use in-memory sqlite
 process.env["OPENCODE_DB"] = ":memory:"
 
+// The hardened app default-denies non-LLM/non-MCP egress (network.*). Tests
+// exercise the gated paths (share, UI upstream, provider referer headers, etc.),
+// so opt into all categories for the test environment. Tests that specifically
+// verify default-deny set their own env and reset the policy cache.
+process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
+process.env["OPENCODE_NETWORK_MODELS_FETCH"] = "true"
+process.env["OPENCODE_NETWORK_AUTOUPDATE"] = "true"
+process.env["OPENCODE_NETWORK_SHARE"] = "true"
+process.env["OPENCODE_NETWORK_ERROR_REPORTING"] = "true"
+process.env["OPENCODE_NETWORK_UI_UPSTREAM"] = "true"
+process.env["OPENCODE_NETWORK_REMOTE_SKILLS"] = "true"
+process.env["OPENCODE_NETWORK_GITHUB_ACCOUNT"] = "true"
+process.env["OPENCODE_NETWORK_STRIP_REFERER"] = "false"
+
 // Now safe to import from src/
 const { initProjectors } = await import("../src/server/projectors")
 

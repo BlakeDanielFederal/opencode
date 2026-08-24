@@ -5,6 +5,7 @@ import * as pty from "@lydell/node-pty"
 import type { WslDistroProbe, WslInstalledDistro, WslOnlineDistro, WslRuntimeCheck } from "../../preload/types"
 import { wslTerminalArgs } from "./policy"
 import { nativeT } from "../native-translations"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
 export type WslCommandLine = {
   stream: "stdout" | "stderr"
@@ -265,6 +266,12 @@ export async function installWslDistro(name: string, opts?: RunWslOptions) {
 }
 
 export async function installWslOpencode(version: string, distro: string, opts?: RunWslOptions) {
+  // Privacy hardening: this pipes the opencode.ai/install shell script to bash.
+  // It is third-party egress (an install/update path) — default-deny unless the
+  // user opts in via network.autoupdate.
+  if (!NetworkPolicy.allows("autoupdate", "opencode.ai")) {
+    throw new Error(nativeT("desktop.updater.dialog.checkFailed.message") + " (network.autoupdate not enabled)")
+  }
   return runInteractiveCommand(
     resolveSystem32Command("wsl.exe"),
     wslArgs(

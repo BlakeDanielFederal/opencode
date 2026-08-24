@@ -37,7 +37,19 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
   throw new Error(t("desktop.error.dev.rootNotFound"))
 }
 
-if (import.meta.env.VITE_SENTRY_DSN) {
+// Privacy hardening: Sentry (crash/error reporting) is third-party egress.
+// Defer init until the initialization data arrives so we can honor the user's
+// network.error_reporting opt-in (default off). Never init without a build DSN.
+async function maybeInitSentry() {
+  if (!import.meta.env.VITE_SENTRY_DSN) return
+  let errorReporting = false
+  try {
+    const data = await window.api.awaitInitialization()
+    errorReporting = data.errorReporting === true
+  } catch {
+    // init data unavailable — stay default-deny
+  }
+  if (!errorReporting) return
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
@@ -59,6 +71,7 @@ if (import.meta.env.VITE_SENTRY_DSN) {
     },
   })
 }
+void maybeInitSentry()
 
 const [updaterState, setUpdaterState] = createSignal<UpdaterState>({ status: "disabled" })
 void window.api.updater.subscribe(setUpdaterState)

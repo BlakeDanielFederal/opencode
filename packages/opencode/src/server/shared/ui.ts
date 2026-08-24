@@ -1,4 +1,5 @@
 import { FSUtil } from "@opencode-ai/core/fs-util"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import { Effect, Stream } from "effect"
 import { HttpBody, HttpClient, HttpClientRequest, HttpServerRequest, HttpServerResponse } from "effect/unstable/http"
 import { createHash } from "node:crypto"
@@ -85,11 +86,17 @@ export function serveUIEffect(
 
     if (embeddedWebUI) return yield* serveEmbeddedUIEffect(path, services.fs, embeddedWebUI)
 
-    const response = yield* services.client.execute(
+    // Privacy hardening: only proxy to app.opencode.ai when the user has opted
+    // in via network.ui_upstream. Default-deny returns 404 rather than phoning home.
+    if (!NetworkPolicy.allows("ui_upstream", UI_UPSTREAM.host)) return notFound()
+
+    const response = yield* NetworkPolicy.networkFetch(
+      "ui_upstream",
       HttpClientRequest.make(request.method)(upstreamURL(path), {
         headers: ProxyUtil.headers(request.headers, { host: UI_UPSTREAM.host }),
         body: requestBody(request),
       }),
+      services.client,
     )
     const headers = proxyResponseHeaders(response.headers)
 

@@ -8,6 +8,7 @@ import { Flag } from "@opencode-ai/core/flag/flag"
 import { Global } from "@opencode-ai/core/global"
 import { ModelsDev } from "@opencode-ai/core/models-dev"
 import { it } from "./lib/effect"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import { readFile, rm, writeFile, utimes, mkdir } from "fs/promises"
 import path from "path"
 
@@ -21,10 +22,18 @@ const ORIGINAL_DISABLE_FETCH = Flag.OPENCODE_DISABLE_MODELS_FETCH
 beforeAll(() => {
   Flag.OPENCODE_MODELS_PATH = undefined
   Flag.OPENCODE_DISABLE_MODELS_FETCH = true
+  // The hardened app default-denies the models.opencode.ai catalog fetch
+  // (network.models_fetch). These tests exercise the fetch path, so opt in.
+  process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
+  process.env["OPENCODE_NETWORK_MODELS_FETCH"] = "true"
+  NetworkPolicy.resetPolicyCache()
 })
 afterAll(() => {
   Flag.OPENCODE_MODELS_PATH = ORIGINAL_MODELS_PATH
   Flag.OPENCODE_DISABLE_MODELS_FETCH = ORIGINAL_DISABLE_FETCH
+  delete process.env["OPENCODE_NETWORK_PHONE_HOME"]
+  delete process.env["OPENCODE_NETWORK_MODELS_FETCH"]
+  NetworkPolicy.resetPolicyCache()
 })
 
 const cacheFile = path.join(Global.Path.cache, "models.json")

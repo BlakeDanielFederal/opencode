@@ -8,6 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js"
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import {
   ListRootsRequestSchema,
   type LoggingMessageNotification,
@@ -272,6 +273,8 @@ const layer = Layer.effect(
           transport: new StreamableHTTPClientTransport(url, {
             authProvider,
             requestInit: mcp.headers ? { headers: mcp.headers } : undefined,
+            // Audit-log outbound MCP egress (user-configured; never blocked).
+            fetch: NetworkPolicy.mcpFetch,
           }),
         },
         {
@@ -279,6 +282,7 @@ const layer = Layer.effect(
           transport: new SSEClientTransport(url, {
             authProvider,
             requestInit: mcp.headers ? { headers: mcp.headers } : undefined,
+            fetch: NetworkPolicy.mcpFetch,
           }),
         },
       ]

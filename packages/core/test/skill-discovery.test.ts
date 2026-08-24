@@ -8,7 +8,14 @@ import { LayerNodePlatform } from "@opencode-ai/core/effect/app-node-platform"
 import { LayerNode } from "@opencode-ai/core/effect/layer-node"
 import { Global } from "@opencode-ai/core/global"
 import { SkillDiscovery } from "@opencode-ai/core/skill/discovery"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import { tmpdir } from "./fixture/tmpdir"
+
+// The hardened app default-denies remote skill fetches (third-party egress).
+// Enable the remote_skills category for these discovery tests.
+process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
+process.env["OPENCODE_NETWORK_REMOTE_SKILLS"] = "true"
+NetworkPolicy.resetPolicyCache()
 
 const base = "https://skills.example.test/catalog/"
 

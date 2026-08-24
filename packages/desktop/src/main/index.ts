@@ -14,6 +14,7 @@ import contextMenu from "electron-context-menu"
 import type { ServerReadyData } from "../preload/types"
 import { checkAppExists, resolveAppPath } from "./apps"
 import { CHANNEL } from "./constants"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 import { registerIpcHandlers, sendDeepLinks, sendMenuCommand } from "./ipc"
 import { forwardInitializationFailure } from "./initialization"
 import { exportDebugLogs, initCrashReporter, initLogging, startNetLog, write as writeLog } from "./logging"
@@ -337,6 +338,7 @@ const main = Effect.gen(function* () {
         url: sidecar.url,
         username: sidecar.username,
         password: sidecar.password,
+        errorReporting: NetworkPolicy.allows("error_reporting"),
       })
 
       if (process.platform === "win32") {
@@ -388,6 +390,7 @@ const main = Effect.gen(function* () {
       url,
       username: "opencode",
       password,
+      errorReporting: NetworkPolicy.allows("error_reporting"),
     })
 
     if (process.platform === "win32") {

@@ -20,6 +20,8 @@ export type ServerReadyData = {
   url: string
   username: string | null
   password: string | null
+  // Privacy hardening: whether the user opted into network.error_reporting (Sentry).
+  errorReporting: boolean
 }
 
 export type WslServersAPI = WslServersPlatform

@@ -3,6 +3,7 @@ export * as SkillDiscovery from "./discovery"
 import path from "path"
 import { Context, Effect, Layer, Schedule, Schema } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
+import { NetworkPolicy } from "../network/policy"
 import { FSUtil } from "../fs-util"
 import { Global } from "../global"
 import { makeGlobalNode } from "../effect/app-node"
@@ -11,6 +12,14 @@ import { AbsolutePath } from "../schema"
 
 const skillConcurrency = 4
 const fileConcurrency = 8
+
+function safeHost(url: string): string {
+  try {
+    return new URL(url).host
+  } catch {
+    return url
+  }
+}
 
 function isSafeSegment(value: string) {
   return (
@@ -84,8 +93,13 @@ const layer = Layer.effect(
 
     const download = Effect.fn("SkillDiscovery.download")(function* (url: string, destination: string) {
       if (yield* fs.exists(destination).pipe(Effect.orDie)) return true
-      return yield* HttpClientRequest.get(url).pipe(
-        http.execute,
+      // Privacy hardening: remote skill URLs are arbitrary third-party hosts.
+      // Default-deny unless the user opts in via network.remote_skills.
+      if (!NetworkPolicy.allows("remote_skills", safeHost(url))) {
+        yield* NetworkPolicy.audit({ category: "remote_skills", host: safeHost(url), url, allowed: false, reason: "policy deny" })
+        return false
+      }
+      return yield* NetworkPolicy.networkFetch("remote_skills", HttpClientRequest.get(url), http).pipe(
         Effect.flatMap((response) => response.arrayBuffer),
         Effect.flatMap((body) => fs.writeWithDirs(destination, new Uint8Array(body))),
         Effect.as(true),
@@ -100,9 +114,12 @@ const layer = Layer.effect(
         const base = url.endsWith("/") ? url : `${url}/`
         const source = new URL(base)
         const index = new URL("index.json", source).href
-        const data = yield* HttpClientRequest.get(index).pipe(
-          HttpClientRequest.acceptJson,
-          http.execute,
+        // Privacy hardening: default-deny remote skill index fetches.
+        if (!NetworkPolicy.allows("remote_skills", safeHost(index))) {
+          yield* NetworkPolicy.audit({ category: "remote_skills", host: safeHost(index), url: index, allowed: false, reason: "policy deny" })
+          return []
+        }
+        const data = yield* NetworkPolicy.networkFetch("remote_skills", HttpClientRequest.get(index).pipe(HttpClientRequest.acceptJson), http).pipe(
           Effect.flatMap(HttpClientResponse.schemaBodyJson(Index)),
           Effect.catch((error) =>
             Effect.logError("failed to fetch skill index", { url: index, error }).pipe(Effect.as(undefined)),

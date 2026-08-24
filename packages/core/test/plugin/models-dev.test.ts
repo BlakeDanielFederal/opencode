@@ -13,6 +13,13 @@ import { ModelsDev } from "@opencode-ai/core/models-dev"
 import { ModelsDevPlugin } from "@opencode-ai/core/plugin/models-dev"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { AbsolutePath } from "@opencode-ai/core/schema"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+
+// The hardened app default-denies the models.opencode.ai catalog fetch
+// (network.models_fetch). These tests exercise the fetch path, so opt in.
+process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
+process.env["OPENCODE_NETWORK_MODELS_FETCH"] = "true"
+NetworkPolicy.resetPolicyCache()
 import { location } from "../fixture/location"
 import { testEffect } from "../lib/effect"
 import { catalogHost, host, integrationHost } from "./host"
