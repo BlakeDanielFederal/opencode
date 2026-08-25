@@ -16,7 +16,7 @@ const CATEGORIES = [
   "ui_upstream",
   "remote_skills",
   "github_account",
-  "strip_referer",
+  "strip_attribution",
 ] as const
 
 function policyLine(key: (typeof CATEGORIES)[number], value: unknown) {

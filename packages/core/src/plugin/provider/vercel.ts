@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import { define } from "../internal"
-import { setReferer } from "./referer"
+import { setReferer, setTitle } from "./referer"
 
 export const VercelPlugin = define({
   id: "vercel",
@@ -12,7 +12,7 @@ export const VercelPlugin = define({
           if (item.provider.api.package !== "@ai-sdk/vercel") continue
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers, "http-referer")
-            provider.request.headers["x-title"] = "opencode"
+            setTitle(provider.request.headers, "x-title")
           })
         }
       }),

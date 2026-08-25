@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import { define } from "../internal"
-import { setReferer } from "./referer"
+import { setReferer, setTitle } from "./referer"
 
 export const KiloPlugin = define({
   id: "kilo",
@@ -13,7 +13,7 @@ export const KiloPlugin = define({
           if (item.provider.api.url !== "https://api.kilo.ai/api/gateway") continue
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers)
-            provider.request.headers["X-Title"] = "opencode"
+            setTitle(provider.request.headers)
           })
         }
       }),

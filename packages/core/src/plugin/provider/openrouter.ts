@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { ModelV2 } from "../../model"
 import { define } from "../internal"
-import { setReferer } from "./referer"
+import { setReferer, setTitle } from "./referer"
 
 export const OpenRouterPlugin = define({
   id: "openrouter",
@@ -13,7 +13,7 @@ export const OpenRouterPlugin = define({
           if (item.provider.api.package !== "@openrouter/ai-sdk-provider") continue
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers)
-            provider.request.headers["X-Title"] = "opencode"
+            setTitle(provider.request.headers)
           })
           for (const modelID of [ModelV2.ID.make("gpt-5-chat-latest"), ModelV2.ID.make("openai/gpt-5-chat")]) {
             if (!item.models.has(modelID)) continue

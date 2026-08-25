@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { setReferer, setTitle, setSource } from "@opencode-ai/core/plugin/provider/referer"
 
 const stash = { ...process.env }
 
@@ -28,7 +29,7 @@ afterEach(() => {
 })
 
 describe("NetworkPolicy", () => {
-  test("default-deny: no phone-home, all categories off, strip_referer on", () => {
+  test("default-deny: no phone-home, all categories off, strip_attribution on", () => {
     clearNetworkEnv()
     const policy = NetworkPolicy.getPolicy()
     expect(policy.phone_home).toBe(false)
@@ -39,7 +40,7 @@ describe("NetworkPolicy", () => {
     expect(policy.ui_upstream).toBe(false)
     expect(policy.remote_skills).toBe(false)
     expect(policy.github_account).toBe(false)
-    expect(policy.strip_referer).toBe(true)
+    expect(policy.strip_attribution).toBe(true)
     for (const cat of [
       "models_fetch",
       "autoupdate",
@@ -82,11 +83,11 @@ describe("NetworkPolicy", () => {
     expect(NetworkPolicy.allows("models_fetch", "models.opencode.ai")).toBe(false)
   })
 
-  test("strip_referer can be disabled via env", () => {
-    setEnv({ OPENCODE_NETWORK_STRIP_REFERER: "false" })
-    expect(NetworkPolicy.getPolicy().strip_referer).toBe(false)
-    setEnv({ OPENCODE_NETWORK_STRIP_REFERER: "true" })
-    expect(NetworkPolicy.getPolicy().strip_referer).toBe(true)
+  test("strip_attribution can be disabled via env", () => {
+    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    expect(NetworkPolicy.getPolicy().strip_attribution).toBe(false)
+    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "true" })
+    expect(NetworkPolicy.getPolicy().strip_attribution).toBe(true)
   })
 
   test("config block (OPENCODE_CONFIG_CONTENT) is honored and env wins over it", () => {
@@ -118,5 +119,54 @@ describe("NetworkPolicy", () => {
     const result = await Effect.runPromiseExit(NetworkPolicy.networkFetch("models_fetch", request, stub))
     expect(result._tag).toBe("Failure")
     expect(executed).toBe(false)
+  })
+})
+
+describe("attribution headers", () => {
+  test("strip_attribution on (default): no attribution headers are set", () => {
+    clearNetworkEnv() // default: strip_attribution = true
+    const headers: Record<string, string> = {}
+    setReferer(headers)
+    setTitle(headers)
+    setSource(headers)
+    expect(headers).toEqual({})
+  })
+
+  test("strip_attribution off: HTTP-Referer, X-Title, X-Source are all set", () => {
+    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    const headers: Record<string, string> = {}
+    setReferer(headers)
+    setTitle(headers)
+    setSource(headers)
+    expect(headers).toEqual({
+      "HTTP-Referer": "https://opencode.ai/",
+      "X-Title": "opencode",
+      "X-Source": "opencode",
+    })
+  })
+
+  test("user-set attribution headers are preserved (??=)", () => {
+    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    const headers: Record<string, string> = {
+      "HTTP-Referer": "https://example.com/",
+      "X-Title": "custom-title",
+      "X-Source": "custom-source",
+    }
+    setReferer(headers)
+    setTitle(headers)
+    setSource(headers)
+    expect(headers).toEqual({
+      "HTTP-Referer": "https://example.com/",
+      "X-Title": "custom-title",
+      "X-Source": "custom-source",
+    })
+  })
+
+  test("custom header casing is honored", () => {
+    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    const headers: Record<string, string> = {}
+    setReferer(headers, "http-referer")
+    setTitle(headers, "x-title")
+    expect(headers).toEqual({ "http-referer": "https://opencode.ai/", "x-title": "opencode" })
   })
 })

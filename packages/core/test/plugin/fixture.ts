@@ -19,10 +19,10 @@ import { Effect, Layer } from "effect"
 import { tempLocationLayer } from "../fixture/location"
 import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
-// The hardened app strips the opencode.ai HTTP-Referer from provider requests by
-// default (network.strip_referer). These plugin tests verify the legacy referer
-// behavior, so opt into the referer being set.
-process.env["OPENCODE_NETWORK_STRIP_REFERER"] = "false"
+// The hardened app strips opencode's attribution headers (HTTP-Referer, X-Title,
+// X-Source) from provider requests by default (network.strip_attribution). These
+// plugin tests verify the legacy attribution behavior, so opt into it being set.
+process.env["OPENCODE_NETWORK_STRIP_ATTRIBUTION"] = "false"
 NetworkPolicy.resetPolicyCache()
 
 const npmLayer = Layer.succeed(

@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import { define } from "../internal"
-import { setReferer } from "./referer"
+import { setReferer, setTitle } from "./referer"
 
 export const ZenmuxPlugin = define({
   id: "zenmux",
@@ -13,7 +13,7 @@ export const ZenmuxPlugin = define({
           if (item.provider.api.url !== "https://zenmux.ai/api/v1") continue
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers)
-            provider.request.headers["X-Title"] ??= "opencode"
+            setTitle(provider.request.headers)
           })
         }
       }),

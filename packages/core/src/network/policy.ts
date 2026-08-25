@@ -53,7 +53,7 @@ export interface PolicyConfig {
   readonly remote_skills: boolean
   readonly github_account: boolean
   readonly allow: readonly string[]
-  readonly strip_referer: boolean
+  readonly strip_attribution: boolean
 }
 
 export const defaultPolicy: PolicyConfig = {
@@ -66,7 +66,7 @@ export const defaultPolicy: PolicyConfig = {
   remote_skills: false,
   github_account: false,
   allow: [],
-  strip_referer: true,
+  strip_attribution: true,
 }
 
 export class NetworkBlockedError extends Data.TaggedError("NetworkBlockedError")<{
@@ -88,7 +88,7 @@ type NetworkInfo = {
   remote_skills?: boolean
   github_account?: boolean
   allow?: readonly string[]
-  strip_referer?: boolean
+  strip_attribution?: boolean
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -161,7 +161,7 @@ export function resolvePolicy(): PolicyConfig {
     allow: process.env["OPENCODE_NETWORK_ALLOW"]
       ? process.env["OPENCODE_NETWORK_ALLOW"].split(",").map((s) => s.trim()).filter(Boolean)
       : (merged.allow ?? defaultPolicy.allow),
-    strip_referer: envBool("OPENCODE_NETWORK_STRIP_REFERER") ?? merged.strip_referer ?? defaultPolicy.strip_referer,
+    strip_attribution: envBool("OPENCODE_NETWORK_STRIP_ATTRIBUTION") ?? merged.strip_attribution ?? defaultPolicy.strip_attribution,
   }
   cached = policy
   return policy

@@ -61,8 +61,13 @@ export class Info extends Schema.Class<Info>("ConfigV2.Network")({
     description: "Hosts always permitted for non-LLM/non-MCP egress, e.g. a private model registry or mirror.",
   }),
 
-  /** Strip the HTTP-Referer: opencode.ai header from LLM provider requests. Defaults to true. */
-  strip_referer: Schema.Boolean.pipe(Schema.optional).annotate({
-    description: "Drop the HTTP-Referer: opencode.ai header from LLM provider requests. Defaults to true.",
+  /**
+   * Strip opencode's attribution headers (HTTP-Referer, X-Title, X-Source) from
+   * LLM provider requests so third-party providers cannot identify the tool.
+   * Defaults to true (strip); set false to opt into attribution.
+   */
+  strip_attribution: Schema.Boolean.pipe(Schema.optional).annotate({
+    description:
+      "Drop the opencode attribution headers (HTTP-Referer, X-Title, X-Source) from LLM provider requests. Defaults to true.",
   }),
 }) {}

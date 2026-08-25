@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { define } from "../internal"
 import { Integration } from "../../integration"
-import { setReferer } from "./referer"
+import { setReferer, setSource, setTitle } from "./referer"
 
 export const LLMGatewayPlugin = define({
   id: "llmgateway",
@@ -17,8 +17,8 @@ export const LLMGatewayPlugin = define({
           if (!(yield* integrations.get(Integration.ID.make(item.provider.id)))) continue
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers)
-            provider.request.headers["X-Title"] = "opencode"
-            provider.request.headers["X-Source"] = "opencode"
+            setTitle(provider.request.headers)
+            setSource(provider.request.headers)
           })
         }
       }),

@@ -98,7 +98,7 @@ process.env["OPENCODE_NETWORK_ERROR_REPORTING"] = "true"
 process.env["OPENCODE_NETWORK_UI_UPSTREAM"] = "true"
 process.env["OPENCODE_NETWORK_REMOTE_SKILLS"] = "true"
 process.env["OPENCODE_NETWORK_GITHUB_ACCOUNT"] = "true"
-process.env["OPENCODE_NETWORK_STRIP_REFERER"] = "false"
+process.env["OPENCODE_NETWORK_STRIP_ATTRIBUTION"] = "false"
 
 // Now safe to import from src/
 const { initProjectors } = await import("../src/server/projectors")

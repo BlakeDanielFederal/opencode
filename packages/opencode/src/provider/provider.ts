@@ -10,12 +10,19 @@ import { Hash } from "@opencode-ai/core/util/hash"
 import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
 /**
- * Provider default headers. The HTTP-Referer identifies the app as opencode to
- * the LLM provider; strip it by default (network.strip_referer) to avoid leaking
- * the tool identity to third-party providers unless the user opts in.
+ * Provider attribution headers (HTTP-Referer, X-Title, X-Source) identify the
+ * app as opencode to the LLM provider. Strip them by default
+ * (network.strip_attribution) to avoid leaking the tool identity to third-party
+ * providers unless the user opts in. Each helper returns {} when stripped.
  */
 function refererHeader(cased = "HTTP-Referer"): Record<string, string> {
-  return NetworkPolicy.getPolicy().strip_referer ? {} : { [cased]: "https://opencode.ai/" }
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "https://opencode.ai/" }
+}
+function titleHeader(cased = "X-Title"): Record<string, string> {
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
+}
+function sourceHeader(cased = "X-Source"): Record<string, string> {
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
 }
 import { Plugin } from "../plugin"
 import { serviceUse } from "@opencode-ai/core/effect/service-use"
@@ -475,8 +482,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader(),
-            "X-Title": "opencode",
-            "X-Source": "opencode",
+            ...titleHeader(),
+            ...sourceHeader(),
           },
         },
       }),
@@ -486,7 +493,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader(),
-            "X-Title": "opencode",
+            ...titleHeader(),
           },
         },
       }),
@@ -496,7 +503,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader(),
-            "X-Title": "opencode",
+            ...titleHeader(),
             "X-BILLING-INVOKE-ORIGIN": "OpenCode",
           },
         },
@@ -507,7 +514,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader("http-referer"),
-            "x-title": "opencode",
+            ...titleHeader("x-title"),
           },
         },
       }),
@@ -612,7 +619,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader(),
-            "X-Title": "opencode",
+            ...titleHeader(),
           },
         },
       }),
@@ -882,7 +889,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             ...refererHeader(),
-            "X-Title": "opencode",
+            ...titleHeader(),
           },
         },
       }),
