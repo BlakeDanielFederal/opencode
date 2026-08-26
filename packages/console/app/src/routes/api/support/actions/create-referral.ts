@@ -1,7 +1,7 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { Referral } from "@opencode-ai/console-core/referral.js"
-import { safeEqual } from "@opencode-ai/console-core/util/crypto.js"
-import { Resource } from "@opencode-ai/console-resource"
+import { Referral } from "@freecode-ai/console-core/referral.js"
+import { safeEqual } from "@freecode-ai/console-core/util/crypto.js"
+import { Resource } from "@freecode-ai/console-resource"
 import z from "zod"
 
 const Body = z.object({

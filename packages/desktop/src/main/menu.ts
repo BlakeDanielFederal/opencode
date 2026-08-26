@@ -5,7 +5,7 @@ import {
   desktopMenuVisible,
   type DesktopMenuEntry,
   type DesktopMenuRole,
-} from "@opencode-ai/app/desktop-menu"
+} from "@freecode-ai/app/desktop-menu"
 
 import { updaterEnabled } from "./constants"
 import { runDesktopMenuAction } from "./desktop-menu-actions"

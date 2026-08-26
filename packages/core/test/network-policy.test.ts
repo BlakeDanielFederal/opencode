@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { Effect } from "effect"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
-import { setReferer, setTitle, setSource } from "@opencode-ai/core/plugin/provider/referer"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
+import { setReferer, setTitle, setSource } from "@freecode-ai/core/plugin/provider/referer"
 
 const stash = { ...process.env }
 
@@ -15,7 +15,7 @@ function setEnv(map: Record<string, string | undefined>) {
 
 function clearNetworkEnv() {
   for (const k of Object.keys(process.env)) {
-    if (k.startsWith("OPENCODE_NETWORK") || k === "OPENCODE_DISABLE_NETWORK" || k === "OPENCODE_CONFIG_CONTENT" || k === "OPENCODE_CONFIG" || k === "OPENCODE_CONFIG_DIR") {
+    if (k.startsWith("FREECODE_NETWORK") || k === "FREECODE_DISABLE_NETWORK" || k === "FREECODE_CONFIG_CONTENT" || k === "FREECODE_CONFIG" || k === "FREECODE_CONFIG_DIR") {
       delete process.env[k]
     }
   }
@@ -56,39 +56,39 @@ describe("NetworkPolicy", () => {
     }
   })
 
-  test("OPENCODE_DISABLE_NETWORK master kill-switch forces default-deny", () => {
+  test("FREECODE_DISABLE_NETWORK master kill-switch forces default-deny", () => {
     setEnv({
-      OPENCODE_DISABLE_NETWORK: "1",
-      OPENCODE_NETWORK_PHONE_HOME: "true",
-      OPENCODE_NETWORK_MODELS_FETCH: "true",
+      FREECODE_DISABLE_NETWORK: "1",
+      FREECODE_NETWORK_PHONE_HOME: "true",
+      FREECODE_NETWORK_MODELS_FETCH: "true",
     })
     expect(NetworkPolicy.allows("models_fetch")).toBe(false)
     expect(NetworkPolicy.getPolicy().phone_home).toBe(false)
   })
 
   test("phone_home + category toggle must both be on to allow", () => {
-    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true", OPENCODE_NETWORK_MODELS_FETCH: "true" })
+    setEnv({ FREECODE_NETWORK_PHONE_HOME: "true", FREECODE_NETWORK_MODELS_FETCH: "true" })
     expect(NetworkPolicy.allows("models_fetch", "models.opencode.ai")).toBe(true)
     // phone_home on but a different category not enabled
     expect(NetworkPolicy.allows("share", "opencode.ai")).toBe(false)
   })
 
   test("phone_home on, category off -> denied", () => {
-    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true" })
+    setEnv({ FREECODE_NETWORK_PHONE_HOME: "true" })
     expect(NetworkPolicy.allows("models_fetch")).toBe(false)
   })
 
   test("allow list overrides the toggle for a specific host", () => {
-    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true", OPENCODE_NETWORK_ALLOW: "registry.example.test" })
+    setEnv({ FREECODE_NETWORK_PHONE_HOME: "true", FREECODE_NETWORK_ALLOW: "registry.example.test" })
     // models_fetch toggle is off, but allow-listed host passes for that category call
     expect(NetworkPolicy.allows("models_fetch", "registry.example.test")).toBe(true)
     expect(NetworkPolicy.allows("models_fetch", "models.opencode.ai")).toBe(false)
   })
 
   test("strip_attribution can be disabled via env", () => {
-    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    setEnv({ FREECODE_NETWORK_STRIP_ATTRIBUTION: "false" })
     expect(NetworkPolicy.getPolicy().strip_attribution).toBe(false)
-    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "true" })
+    setEnv({ FREECODE_NETWORK_STRIP_ATTRIBUTION: "true" })
     expect(NetworkPolicy.getPolicy().strip_attribution).toBe(true)
   })
 
@@ -97,24 +97,24 @@ describe("NetworkPolicy", () => {
     clearNetworkEnv()
     expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(false)
     // phone_home on but lsp_download off: denied
-    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true" })
+    setEnv({ FREECODE_NETWORK_PHONE_HOME: "true" })
     expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(false)
     // both on: allowed
-    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true", OPENCODE_NETWORK_LSP_DOWNLOAD: "true" })
+    setEnv({ FREECODE_NETWORK_PHONE_HOME: "true", FREECODE_NETWORK_LSP_DOWNLOAD: "true" })
     expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(true)
   })
 
-  test("config block (OPENCODE_CONFIG_CONTENT) is honored and env wins over it", () => {
+  test("config block (FREECODE_CONFIG_CONTENT) is honored and env wins over it", () => {
     setEnv({
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ network: { phone_home: true, models_fetch: true, share: "auto" } }),
+      FREECODE_CONFIG_CONTENT: JSON.stringify({ network: { phone_home: true, models_fetch: true, share: "auto" } }),
     })
     expect(NetworkPolicy.allows("models_fetch", "models.opencode.ai")).toBe(true)
     expect(NetworkPolicy.getPolicy().share).toBe(true)
 
     // env override beats config
     setEnv({
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ network: { phone_home: true, models_fetch: true } }),
-      OPENCODE_NETWORK_MODELS_FETCH: "false",
+      FREECODE_CONFIG_CONTENT: JSON.stringify({ network: { phone_home: true, models_fetch: true } }),
+      FREECODE_NETWORK_MODELS_FETCH: "false",
     })
     expect(NetworkPolicy.allows("models_fetch")).toBe(false)
   })
@@ -147,7 +147,7 @@ describe("attribution headers", () => {
   })
 
   test("strip_attribution off: HTTP-Referer, X-Title, X-Source are all set", () => {
-    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    setEnv({ FREECODE_NETWORK_STRIP_ATTRIBUTION: "false" })
     const headers: Record<string, string> = {}
     setReferer(headers)
     setTitle(headers)
@@ -160,7 +160,7 @@ describe("attribution headers", () => {
   })
 
   test("user-set attribution headers are preserved (??=)", () => {
-    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    setEnv({ FREECODE_NETWORK_STRIP_ATTRIBUTION: "false" })
     const headers: Record<string, string> = {
       "HTTP-Referer": "https://example.com/",
       "X-Title": "custom-title",
@@ -177,7 +177,7 @@ describe("attribution headers", () => {
   })
 
   test("custom header casing is honored", () => {
-    setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "false" })
+    setEnv({ FREECODE_NETWORK_STRIP_ATTRIBUTION: "false" })
     const headers: Record<string, string> = {}
     setReferer(headers, "http-referer")
     setTitle(headers, "x-title")

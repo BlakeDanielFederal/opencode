@@ -1,24 +1,24 @@
 import path from "path"
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { Catalog } from "@opencode-ai/core/catalog"
-import { Integration } from "@opencode-ai/core/integration"
-import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder"
-import { LayerNode } from "@opencode-ai/core/effect/layer-node"
-import { EventV2 } from "@opencode-ai/core/event"
-import { Flag } from "@opencode-ai/core/flag/flag"
-import { Location } from "@opencode-ai/core/location"
-import { ModelV2 } from "@opencode-ai/core/model"
-import { ModelsDev } from "@opencode-ai/core/models-dev"
-import { ModelsDevPlugin } from "@opencode-ai/core/plugin/models-dev"
-import { ProviderV2 } from "@opencode-ai/core/provider"
-import { AbsolutePath } from "@opencode-ai/core/schema"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { Catalog } from "@freecode-ai/core/catalog"
+import { Integration } from "@freecode-ai/core/integration"
+import { AppNodeBuilder } from "@freecode-ai/core/effect/app-node-builder"
+import { LayerNode } from "@freecode-ai/core/effect/layer-node"
+import { EventV2 } from "@freecode-ai/core/event"
+import { Flag } from "@freecode-ai/core/flag/flag"
+import { Location } from "@freecode-ai/core/location"
+import { ModelV2 } from "@freecode-ai/core/model"
+import { ModelsDev } from "@freecode-ai/core/models-dev"
+import { ModelsDevPlugin } from "@freecode-ai/core/plugin/models-dev"
+import { ProviderV2 } from "@freecode-ai/core/provider"
+import { AbsolutePath } from "@freecode-ai/core/schema"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 
 // The hardened app default-denies the models.opencode.ai catalog fetch
 // (network.models_fetch). These tests exercise the fetch path, so opt in.
-process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
-process.env["OPENCODE_NETWORK_MODELS_FETCH"] = "true"
+process.env["FREECODE_NETWORK_PHONE_HOME"] = "true"
+process.env["FREECODE_NETWORK_MODELS_FETCH"] = "true"
 NetworkPolicy.resetPolicyCache()
 import { location } from "../fixture/location"
 import { testEffect } from "../lib/effect"
@@ -135,11 +135,11 @@ describe("ModelsDevPlugin", () => {
     Effect.acquireUseRelease(
       Effect.sync(() => {
         const previous = {
-          path: Flag.OPENCODE_MODELS_PATH,
-          disabled: Flag.OPENCODE_DISABLE_MODELS_FETCH,
+          path: Flag.FREECODE_MODELS_PATH,
+          disabled: Flag.FREECODE_DISABLE_MODELS_FETCH,
         }
-        Flag.OPENCODE_MODELS_PATH = path.join(import.meta.dir, "fixtures", "models-dev.json")
-        Flag.OPENCODE_DISABLE_MODELS_FETCH = true
+        Flag.FREECODE_MODELS_PATH = path.join(import.meta.dir, "fixtures", "models-dev.json")
+        Flag.FREECODE_DISABLE_MODELS_FETCH = true
         return previous
       }),
       () =>
@@ -169,8 +169,8 @@ describe("ModelsDevPlugin", () => {
         }).pipe(Effect.provide(AppNodeBuilder.build(ModelsDev.node))),
       (previous) =>
         Effect.sync(() => {
-          Flag.OPENCODE_MODELS_PATH = previous.path
-          Flag.OPENCODE_DISABLE_MODELS_FETCH = previous.disabled
+          Flag.FREECODE_MODELS_PATH = previous.path
+          Flag.FREECODE_DISABLE_MODELS_FETCH = previous.disabled
         }),
     ),
   )

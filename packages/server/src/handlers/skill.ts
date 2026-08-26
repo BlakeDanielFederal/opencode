@@ -1,4 +1,4 @@
-import { SkillV2 } from "@opencode-ai/core/skill"
+import { SkillV2 } from "@freecode-ai/core/skill"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"
 import { response } from "../location"
