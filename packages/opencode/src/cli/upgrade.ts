@@ -1,14 +1,14 @@
 import { Config } from "@/config/config"
 import { AppRuntime } from "@/effect/app-runtime"
-import { Flag } from "@opencode-ai/core/flag/flag"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { Flag } from "@freecode-ai/core/flag/flag"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 import { Installation } from "@/installation"
-import { InstallationVersion } from "@opencode-ai/core/installation/version"
+import { InstallationVersion } from "@freecode-ai/core/installation/version"
 import { GlobalBus } from "@/bus/global"
 
 export async function upgrade() {
   const config = await AppRuntime.runPromise(Config.Service.use((cfg) => cfg.getGlobal()))
-  if (config.autoupdate === false || Flag.OPENCODE_DISABLE_AUTOUPDATE) return
+  if (config.autoupdate === false || Flag.FREECODE_DISABLE_AUTOUPDATE) return
   // Privacy hardening: GitHub release checks are third-party egress.
   // Default-deny unless the user opts in via network.autoupdate.
   if (!NetworkPolicy.allows("autoupdate")) return
@@ -16,7 +16,7 @@ export async function upgrade() {
   const latest = await Installation.latest(method).catch(() => {})
   if (!latest) return
 
-  if (Flag.OPENCODE_ALWAYS_NOTIFY_UPDATE) {
+  if (Flag.FREECODE_ALWAYS_NOTIFY_UPDATE) {
     GlobalBus.emit("event", {
       directory: "global",
       payload: {

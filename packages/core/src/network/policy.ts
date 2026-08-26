@@ -19,7 +19,7 @@ import { truthy } from "../flag/flag"
  * affected by this policy.
  *
  * Resolution is **global-only**: the `network` block is read from the global
- * config (and `OPENCODE_*` env overrides). Project-level configs cannot relax a
+ * config (and `FREECODE_*` env overrides). Project-level configs cannot relax a
  * global deny, so a cloned repository cannot re-enable phone-home.
  */
 
@@ -103,24 +103,24 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 let cached: PolicyConfig | undefined
 
 /**
- * Resolve the egress policy from the global config and `OPENCODE_NETWORK_*` env.
+ * Resolve the egress policy from the global config and `FREECODE_NETWORK_*` env.
  * Memoized for the process; call sites should use `allows()` / `getPolicy()`.
  */
 export function resolvePolicy(): PolicyConfig {
   if (cached) return cached
   // Env overrides win over config file. The master kill-switch forces default-deny.
-  if (truthy("OPENCODE_DISABLE_NETWORK")) {
+  if (truthy("FREECODE_DISABLE_NETWORK")) {
     cached = { ...defaultPolicy }
     return cached
   }
 
   // Read the config-source env at call time (testable + robust to late env changes).
-  const file = process.env["OPENCODE_CONFIG"]
-  const content = process.env["OPENCODE_CONFIG_CONTENT"]
-  const dir = process.env["OPENCODE_CONFIG_DIR"] ?? Global.Path.config
+  const file = process.env["FREECODE_CONFIG"]
+  const content = process.env["FREECODE_CONFIG_CONTENT"]
+  const dir = process.env["FREECODE_CONFIG_DIR"] ?? Global.Path.config
   const files = file
     ? [file]
-    : [path.join(dir, "config.json"), path.join(dir, "opencode.json"), path.join(dir, "opencode.jsonc")]
+    : [path.join(dir, "config.json"), path.join(dir, "freecode.json"), path.join(dir, "freecode.jsonc")]
 
   // Synchronous memo of an async read: block once on first call. The global
   // config is small; this runs at most once per process.
@@ -150,24 +150,24 @@ export function resolvePolicy(): PolicyConfig {
   }
 
   // share is tri-state in config ("manual"|"auto"|"disabled"); map to a boolean.
-  const shareEnv = envBool("OPENCODE_NETWORK_SHARE")
+  const shareEnv = envBool("FREECODE_NETWORK_SHARE")
   const shareConfig =
     merged.share !== undefined ? (merged.share === "disabled" ? false : true) : defaultPolicy.share
 
   const policy: PolicyConfig = {
-    phone_home: envBool("OPENCODE_NETWORK_PHONE_HOME") ?? merged.phone_home ?? defaultPolicy.phone_home,
-    models_fetch: envBool("OPENCODE_NETWORK_MODELS_FETCH") ?? merged.models_fetch ?? defaultPolicy.models_fetch,
-    autoupdate: envBool("OPENCODE_NETWORK_AUTOUPDATE") ?? (merged.autoupdate !== undefined ? true : defaultPolicy.autoupdate),
+    phone_home: envBool("FREECODE_NETWORK_PHONE_HOME") ?? merged.phone_home ?? defaultPolicy.phone_home,
+    models_fetch: envBool("FREECODE_NETWORK_MODELS_FETCH") ?? merged.models_fetch ?? defaultPolicy.models_fetch,
+    autoupdate: envBool("FREECODE_NETWORK_AUTOUPDATE") ?? (merged.autoupdate !== undefined ? true : defaultPolicy.autoupdate),
     share: shareEnv ?? shareConfig,
-    error_reporting: envBool("OPENCODE_NETWORK_ERROR_REPORTING") ?? merged.error_reporting ?? defaultPolicy.error_reporting,
-    ui_upstream: envBool("OPENCODE_NETWORK_UI_UPSTREAM") ?? merged.ui_upstream ?? defaultPolicy.ui_upstream,
-    remote_skills: envBool("OPENCODE_NETWORK_REMOTE_SKILLS") ?? merged.remote_skills ?? defaultPolicy.remote_skills,
-    github_account: envBool("OPENCODE_NETWORK_GITHUB_ACCOUNT") ?? merged.github_account ?? defaultPolicy.github_account,
-    lsp_download: envBool("OPENCODE_NETWORK_LSP_DOWNLOAD") ?? merged.lsp_download ?? defaultPolicy.lsp_download,
-    allow: process.env["OPENCODE_NETWORK_ALLOW"]
-      ? process.env["OPENCODE_NETWORK_ALLOW"].split(",").map((s) => s.trim()).filter(Boolean)
+    error_reporting: envBool("FREECODE_NETWORK_ERROR_REPORTING") ?? merged.error_reporting ?? defaultPolicy.error_reporting,
+    ui_upstream: envBool("FREECODE_NETWORK_UI_UPSTREAM") ?? merged.ui_upstream ?? defaultPolicy.ui_upstream,
+    remote_skills: envBool("FREECODE_NETWORK_REMOTE_SKILLS") ?? merged.remote_skills ?? defaultPolicy.remote_skills,
+    github_account: envBool("FREECODE_NETWORK_GITHUB_ACCOUNT") ?? merged.github_account ?? defaultPolicy.github_account,
+    lsp_download: envBool("FREECODE_NETWORK_LSP_DOWNLOAD") ?? merged.lsp_download ?? defaultPolicy.lsp_download,
+    allow: process.env["FREECODE_NETWORK_ALLOW"]
+      ? process.env["FREECODE_NETWORK_ALLOW"].split(",").map((s) => s.trim()).filter(Boolean)
       : (merged.allow ?? defaultPolicy.allow),
-    strip_attribution: envBool("OPENCODE_NETWORK_STRIP_ATTRIBUTION") ?? merged.strip_attribution ?? defaultPolicy.strip_attribution,
+    strip_attribution: envBool("FREECODE_NETWORK_STRIP_ATTRIBUTION") ?? merged.strip_attribution ?? defaultPolicy.strip_attribution,
   }
   cached = policy
   return policy

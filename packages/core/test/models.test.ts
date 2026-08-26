@@ -1,38 +1,38 @@
 import { describe, expect, beforeAll, beforeEach, afterAll } from "bun:test"
 import { Effect, Layer, Ref } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/unstable/http"
-import { AppNodeBuilder } from "@opencode-ai/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@opencode-ai/core/effect/app-node-platform"
-import { LayerNode } from "@opencode-ai/core/effect/layer-node"
-import { Flag } from "@opencode-ai/core/flag/flag"
-import { Global } from "@opencode-ai/core/global"
-import { ModelsDev } from "@opencode-ai/core/models-dev"
+import { AppNodeBuilder } from "@freecode-ai/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@freecode-ai/core/effect/app-node-platform"
+import { LayerNode } from "@freecode-ai/core/effect/layer-node"
+import { Flag } from "@freecode-ai/core/flag/flag"
+import { Global } from "@freecode-ai/core/global"
+import { ModelsDev } from "@freecode-ai/core/models-dev"
 import { it } from "./lib/effect"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 import { readFile, rm, writeFile, utimes, mkdir } from "fs/promises"
 import path from "path"
 
-// test/preload.ts pins OPENCODE_MODELS_PATH to a fixture so other tests can
+// test/preload.ts pins FREECODE_MODELS_PATH to a fixture so other tests can
 // resolve providers without network. These tests need to drive the on-disk
 // cache themselves and silence the eager refresh fork. Save/restore around
 // the suite — never leak the mutation to subsequent test files in the same
 // bun process.
-const ORIGINAL_MODELS_PATH = Flag.OPENCODE_MODELS_PATH
-const ORIGINAL_DISABLE_FETCH = Flag.OPENCODE_DISABLE_MODELS_FETCH
+const ORIGINAL_MODELS_PATH = Flag.FREECODE_MODELS_PATH
+const ORIGINAL_DISABLE_FETCH = Flag.FREECODE_DISABLE_MODELS_FETCH
 beforeAll(() => {
-  Flag.OPENCODE_MODELS_PATH = undefined
-  Flag.OPENCODE_DISABLE_MODELS_FETCH = true
+  Flag.FREECODE_MODELS_PATH = undefined
+  Flag.FREECODE_DISABLE_MODELS_FETCH = true
   // The hardened app default-denies the models.opencode.ai catalog fetch
   // (network.models_fetch). These tests exercise the fetch path, so opt in.
-  process.env["OPENCODE_NETWORK_PHONE_HOME"] = "true"
-  process.env["OPENCODE_NETWORK_MODELS_FETCH"] = "true"
+  process.env["FREECODE_NETWORK_PHONE_HOME"] = "true"
+  process.env["FREECODE_NETWORK_MODELS_FETCH"] = "true"
   NetworkPolicy.resetPolicyCache()
 })
 afterAll(() => {
-  Flag.OPENCODE_MODELS_PATH = ORIGINAL_MODELS_PATH
-  Flag.OPENCODE_DISABLE_MODELS_FETCH = ORIGINAL_DISABLE_FETCH
-  delete process.env["OPENCODE_NETWORK_PHONE_HOME"]
-  delete process.env["OPENCODE_NETWORK_MODELS_FETCH"]
+  Flag.FREECODE_MODELS_PATH = ORIGINAL_MODELS_PATH
+  Flag.FREECODE_DISABLE_MODELS_FETCH = ORIGINAL_DISABLE_FETCH
+  delete process.env["FREECODE_NETWORK_PHONE_HOME"]
+  delete process.env["FREECODE_NETWORK_MODELS_FETCH"]
   NetworkPolicy.resetPolicyCache()
 })
 
@@ -170,12 +170,12 @@ describe("ModelsDev Service", () => {
       const context = yield* Layer.build(buildLayer(state))
       const result = yield* Effect.acquireUseRelease(
         Effect.sync(() => {
-          Flag.OPENCODE_DISABLE_MODELS_FETCH = false
+          Flag.FREECODE_DISABLE_MODELS_FETCH = false
         }),
         () => ModelsDev.Service.use((s) => s.get()).pipe(Effect.provide(context)),
         () =>
           Effect.sync(() => {
-            Flag.OPENCODE_DISABLE_MODELS_FETCH = true
+            Flag.FREECODE_DISABLE_MODELS_FETCH = true
           }),
       )
       expect(result).toEqual(fixture2)

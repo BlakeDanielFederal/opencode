@@ -1,5 +1,5 @@
-import { FSUtil } from "@opencode-ai/core/fs-util"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { FSUtil } from "@freecode-ai/core/fs-util"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 import { Effect, Stream } from "effect"
 import { HttpBody, HttpClient, HttpClientRequest, HttpServerRequest, HttpServerResponse } from "effect/unstable/http"
 import { createHash } from "node:crypto"

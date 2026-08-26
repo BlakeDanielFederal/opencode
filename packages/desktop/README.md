@@ -1,6 +1,6 @@
-# OpenCode Desktop
+# FreeCode Desktop
 
-The OpenCode Desktop app, built with Electron.
+The FreeCode Desktop app, built with Electron.
 
 ## Development
 

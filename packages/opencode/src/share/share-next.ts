@@ -1,7 +1,7 @@
-import { LayerNode } from "@opencode-ai/core/effect/layer-node"
-import { httpClient } from "@opencode-ai/core/effect/app-node-platform"
-import type * as SDK from "@opencode-ai/sdk/v2"
-import { serviceUse } from "@opencode-ai/core/effect/service-use"
+import { LayerNode } from "@freecode-ai/core/effect/layer-node"
+import { httpClient } from "@freecode-ai/core/effect/app-node-platform"
+import type * as SDK from "@freecode-ai/sdk/v2"
+import { serviceUse } from "@freecode-ai/core/effect/service-use"
 import { Effect, Exit, Layer, Option, Schema, Scope, Context, Stream } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import { Account } from "@/account/account"
@@ -12,20 +12,20 @@ import { Provider } from "@/provider/provider"
 import { Session } from "@/session/session"
 import { MessageV2 } from "@/session/message-v2"
 import type { SessionID } from "@/session/schema"
-import { Database } from "@opencode-ai/core/database/database"
+import { Database } from "@freecode-ai/core/database/database"
 import { eq } from "drizzle-orm"
 import { Config } from "@/config/config"
-import { SessionShareTable } from "@opencode-ai/core/share/sql"
-import { ProviderV2 } from "@opencode-ai/core/provider"
-import { ModelV2 } from "@opencode-ai/core/model"
-import { EventV2 } from "@opencode-ai/core/event"
-import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+import { SessionShareTable } from "@freecode-ai/core/share/sql"
+import { ProviderV2 } from "@freecode-ai/core/provider"
+import { ModelV2 } from "@freecode-ai/core/model"
+import { EventV2 } from "@freecode-ai/core/event"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 
-const disabled = process.env["OPENCODE_DISABLE_SHARE"] === "true" || process.env["OPENCODE_DISABLE_SHARE"] === "1"
+const disabled = process.env["FREECODE_DISABLE_SHARE"] === "true" || process.env["FREECODE_DISABLE_SHARE"] === "1"
 
 // Privacy hardening: sharing uploads session contents to the opencode.ai console,
 // which is third-party egress. Default-deny unless the user opts in via the
-// `network.share` config (or OPENCODE_NETWORK_SHARE env).
+// `network.share` config (or FREECODE_NETWORK_SHARE env).
 function shareDisabled() {
   return disabled || !NetworkPolicy.allows("share")
 }
@@ -86,7 +86,7 @@ export interface Interface {
   readonly remove: (sessionID: SessionID) => Effect.Effect<void, unknown>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@opencode/ShareNext") {}
+export class Service extends Context.Service<Service, Interface>()("@freecode/ShareNext") {}
 
 export const use = serviceUse(Service)
 

@@ -59,7 +59,7 @@ export class Info extends Schema.Class<Info>("ConfigV2.Network")({
   /**
    * Allow downloading language-server (LSP) binaries from GitHub/Hashicorp
    * releases on demand. Off by default; without it, opencode only uses LSPs
-   * already installed on PATH (governed separately by OPENCODE_DISABLE_LSP_DOWNLOAD).
+   * already installed on PATH (governed separately by FREECODE_DISABLE_LSP_DOWNLOAD).
    */
   lsp_download: Schema.Boolean.pipe(Schema.optional).annotate({
     description:

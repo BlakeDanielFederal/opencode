@@ -1,9 +1,9 @@
 // @ts-nocheck
 
-import { OpenCode } from "@opencode-ai/core"
-import { ReadTool } from "@opencode-ai/core/tools"
+import { FreeCode } from "@freecode-ai/core"
+import { ReadTool } from "@freecode-ai/core/tools"
 
-const opencode = OpenCode.make({})
+const opencode = FreeCode.make({})
 
 opencode.tool.add(ReadTool)
 

@@ -1,18 +1,19 @@
 import type { ChildProcessWithoutNullStreams } from "child_process"
 import path from "path"
 import os from "os"
-import { Global } from "@opencode-ai/core/global"
+import { Global } from "@freecode-ai/core/global"
 import { text } from "node:stream/consumers"
 import fs from "fs/promises"
 import { Filesystem } from "@/util/filesystem"
 import type { InstanceContext } from "../project/instance-context"
 import { Archive } from "@/util/archive"
 import { Process } from "@/util/process"
-import { which } from "@opencode-ai/core/util/which"
-import { Module } from "@opencode-ai/core/util/module"
+import { which } from "@freecode-ai/core/util/which"
+import { Module } from "@freecode-ai/core/util/module"
 import { spawn } from "./launch"
-import { Npm } from "@opencode-ai/core/npm"
+import { Npm } from "@freecode-ai/core/npm"
 import type { RuntimeFlags } from "@/effect/runtime-flags"
+import { NetworkPolicy } from "@freecode-ai/core/network/policy"
 
 const pathExists = async (p: string) =>
   fs
@@ -149,7 +150,7 @@ export const Vue: Info = {
     let binary = which("vue-language-server")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("@vue/language-server")
       if (!resolved) return
       binary = resolved
@@ -179,7 +180,7 @@ export const ESLint: Info = {
     if (!eslint) return
     const serverPath = path.join(Global.Path.bin, "vscode-eslint", "server", "out", "eslintServer.js")
     if (!(await Filesystem.exists(serverPath))) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const response = await fetch("https://github.com/microsoft/vscode-eslint/archive/refs/heads/main.zip")
       if (!response.ok) return
 
@@ -367,7 +368,7 @@ export const Gopls: Info = {
     let bin = which("gopls")
     if (!bin) {
       if (!which("go")) return
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const proc = Process.spawn(["go", "install", "golang.org/x/tools/gopls@latest"], {
         env: { ...process.env, GOBIN: Global.Path.bin },
@@ -401,7 +402,7 @@ export const Rubocop: Info = {
       if (!ruby || !gem) {
         return
       }
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const proc = Process.spawn(["gem", "install", "rubocop", "--bindir", Global.Path.bin], {
         stdout: "pipe",
         stderr: "pipe",
@@ -490,7 +491,7 @@ export const Pyright: Info = {
     let binary = which("pyright-langserver")
     const args = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("pyright", "pyright-langserver")
       if (!resolved) return
       binary = resolved
@@ -547,7 +548,7 @@ export const ElixirLS: Info = {
           return
         }
 
-        if (flags.disableLspDownload) return
+        if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
         const response = await fetch("https://github.com/elixir-lsp/elixir-ls/archive/refs/heads/master.zip")
         if (!response.ok) return
@@ -595,7 +596,7 @@ export const Zls: Info = {
         return
       }
 
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const releaseResponse = await fetch("https://api.github.com/repos/zigtools/zls/releases/latest")
       if (!releaseResponse.ok) {
@@ -752,7 +753,7 @@ async function installRoslynLanguageServer(disableLspDownload: boolean) {
     return
   }
 
-  if (disableLspDownload) return
+  if (disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
   const proc = Process.spawn(["dotnet", "tool", "install", "--global", "roslyn-language-server", "--prerelease"], {
     stdout: "pipe",
     stderr: "pipe",
@@ -831,7 +832,7 @@ export const FSharp: Info = {
         return
       }
 
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const proc = Process.spawn(["dotnet", "tool", "install", "fsautocomplete", "--tool-path", Global.Path.bin], {
         stdout: "pipe",
         stderr: "pipe",
@@ -971,7 +972,7 @@ export const Clangd: Info = {
       }
     }
 
-    if (flags.disableLspDownload) return
+    if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
     const releaseResponse = await fetch("https://api.github.com/repos/clangd/clangd/releases/latest")
     if (!releaseResponse.ok) {
@@ -1074,7 +1075,7 @@ export const Svelte: Info = {
     let binary = which("svelteserver")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("svelte-language-server")
       if (!resolved) return
       binary = resolved
@@ -1107,7 +1108,7 @@ export const Astro: Info = {
     let binary = which("astro-ls")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("@astrojs/language-server")
       if (!resolved) return
       binary = resolved
@@ -1201,7 +1202,7 @@ export const JDTLS: Info = {
     const launcherDir = path.join(distPath, "plugins")
     const installed = await pathExists(launcherDir)
     if (!installed) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       await fs.mkdir(distPath, { recursive: true })
       const releaseURL =
         "https://www.eclipse.org/downloads/download.php?file=/jdtls/snapshots/jdt-language-server-latest.tar.gz"
@@ -1292,7 +1293,7 @@ export const KotlinLS: Info = {
       process.platform === "win32" ? path.join(distPath, "kotlin-lsp.cmd") : path.join(distPath, "kotlin-lsp.sh")
     const installed = await Filesystem.exists(launcherScript)
     if (!installed) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const releaseResponse = await fetch("https://api.github.com/repos/Kotlin/kotlin-lsp/releases/latest")
       if (!releaseResponse.ok) {
@@ -1366,7 +1367,7 @@ export const YamlLS: Info = {
     let binary = which("yaml-language-server")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("yaml-language-server")
       if (!resolved) return
       binary = resolved
@@ -1400,7 +1401,7 @@ export const LuaLS: Info = {
     let bin = which("lua-language-server")
 
     if (!bin) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const releaseResponse = await fetch("https://api.github.com/repos/LuaLS/lua-language-server/releases/latest")
       if (!releaseResponse.ok) {
@@ -1520,7 +1521,7 @@ export const PHPIntelephense: Info = {
     let binary = which("intelephense")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("intelephense")
       if (!resolved) return
       binary = resolved
@@ -1601,7 +1602,7 @@ export const BashLS: Info = {
     let binary = which("bash-language-server")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("bash-language-server")
       if (!resolved) return
       binary = resolved
@@ -1627,7 +1628,7 @@ export const TerraformLS: Info = {
     let bin = which("terraform-ls")
 
     if (!bin) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const releaseResponse = await fetch("https://api.releases.hashicorp.com/v1/releases/terraform-ls/latest")
       if (!releaseResponse.ok) {
@@ -1700,7 +1701,7 @@ export const TexLab: Info = {
     let bin = which("texlab")
 
     if (!bin) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const response = await fetch("https://api.github.com/repos/latex-lsp/texlab/releases/latest")
       if (!response.ok) {
@@ -1779,7 +1780,7 @@ export const DockerfileLS: Info = {
     let binary = which("docker-langserver")
     const args: string[] = []
     if (!binary) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
       const resolved = await Npm.which("dockerfile-language-server-nodejs")
       if (!resolved) return
       binary = resolved
@@ -1872,7 +1873,7 @@ export const Tinymist: Info = {
     let bin = which("tinymist")
 
     if (!bin) {
-      if (flags.disableLspDownload) return
+      if (flags.disableLspDownload || !NetworkPolicy.allows("lsp_download")) return
 
       const response = await fetch("https://api.github.com/repos/Myriad-Dreamin/tinymist/releases/latest")
       if (!response.ok) {

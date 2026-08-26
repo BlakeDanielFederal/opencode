@@ -1,5 +1,5 @@
 import type { APIEvent } from "@solidjs/start"
-import { waitUntil } from "@opencode-ai/console-resource"
+import { waitUntil } from "@freecode-ai/console-resource"
 import type { DownloadPlatform } from "../types"
 
 const prodAssetNames: Record<string, string> = {
@@ -22,9 +22,9 @@ const betaAssetNames: Record<string, string> = {
 
 // Doing this on the server lets us preserve the original name for platforms we don't care to rename for
 const downloadNames: Record<string, string> = {
-  "darwin-aarch64-dmg": "OpenCode Desktop.dmg",
-  "darwin-x64-dmg": "OpenCode Desktop.dmg",
-  "windows-x64-nsis": "OpenCode Desktop Installer.exe",
+  "darwin-aarch64-dmg": "FreeCode Desktop.dmg",
+  "darwin-x64-dmg": "FreeCode Desktop.dmg",
+  "windows-x64-nsis": "FreeCode Desktop Installer.exe",
 } satisfies { [K in DownloadPlatform]?: string }
 
 export async function GET({ params: { platform, channel } }: APIEvent) {
