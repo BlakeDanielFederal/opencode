@@ -1,5 +1,6 @@
 import { Config, ConfigProvider, Context, Effect, Layer, Option } from "effect"
 import { ConfigService } from "@/effect/config-service"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
 const bool = (name: string) => Config.boolean(name).pipe(Config.withDefault(false))
 const positiveInteger = (name: string) =>
@@ -19,7 +20,12 @@ export class Service extends ConfigService.Service<Service>()("@opencode/Runtime
   disableDefaultPlugins: bool("OPENCODE_DISABLE_DEFAULT_PLUGINS"),
   disableEmbeddedWebUi: bool("OPENCODE_DISABLE_EMBEDDED_WEB_UI"),
   disableExternalSkills: bool("OPENCODE_DISABLE_EXTERNAL_SKILLS"),
-  disableLspDownload: bool("OPENCODE_DISABLE_LSP_DOWNLOAD"),
+  disableLspDownload: bool("OPENCODE_DISABLE_LSP_DOWNLOAD").pipe(
+    // Privacy hardening: language-server binaries are downloaded from GitHub/
+    // Hashicorp releases. Default-deny via network.lsp_download unless opted in,
+    // so the ~20 download guard sites in lsp/server.ts honor the policy for free.
+    Config.map((explicit) => explicit || !NetworkPolicy.allows("lsp_download")),
+  ),
   disableClaudeCodePrompt: Config.all({
     broad: bool("OPENCODE_DISABLE_CLAUDE_CODE"),
     direct: bool("OPENCODE_DISABLE_CLAUDE_CODE_PROMPT"),

@@ -56,6 +56,16 @@ export class Info extends Schema.Class<Info>("ConfigV2.Network")({
     description: "Opt-in: contact api.opencode.ai / opencode.ai/console for account, login, and GitHub-app flows.",
   }),
 
+  /**
+   * Allow downloading language-server (LSP) binaries from GitHub/Hashicorp
+   * releases on demand. Off by default; without it, opencode only uses LSPs
+   * already installed on PATH (governed separately by OPENCODE_DISABLE_LSP_DOWNLOAD).
+   */
+  lsp_download: Schema.Boolean.pipe(Schema.optional).annotate({
+    description:
+      "Opt-in: download language-server binaries from GitHub/Hashicorp releases when a server is missing from PATH.",
+  }),
+
   /** Explicit allowlist of hosts always permitted for non-LLM egress (e.g. a private model registry). */
   allow: Schema.Array(Schema.String).pipe(Schema.optional).annotate({
     description: "Hosts always permitted for non-LLM/non-MCP egress, e.g. a private model registry or mirror.",

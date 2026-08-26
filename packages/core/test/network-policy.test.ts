@@ -40,6 +40,7 @@ describe("NetworkPolicy", () => {
     expect(policy.ui_upstream).toBe(false)
     expect(policy.remote_skills).toBe(false)
     expect(policy.github_account).toBe(false)
+    expect(policy.lsp_download).toBe(false)
     expect(policy.strip_attribution).toBe(true)
     for (const cat of [
       "models_fetch",
@@ -49,6 +50,7 @@ describe("NetworkPolicy", () => {
       "ui_upstream",
       "remote_skills",
       "github_account",
+      "lsp_download",
     ] as const) {
       expect(NetworkPolicy.allows(cat)).toBe(false)
     }
@@ -88,6 +90,18 @@ describe("NetworkPolicy", () => {
     expect(NetworkPolicy.getPolicy().strip_attribution).toBe(false)
     setEnv({ OPENCODE_NETWORK_STRIP_ATTRIBUTION: "true" })
     expect(NetworkPolicy.getPolicy().strip_attribution).toBe(true)
+  })
+
+  test("lsp_download is opt-in (requires phone_home + toggle)", () => {
+    // default: denied
+    clearNetworkEnv()
+    expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(false)
+    // phone_home on but lsp_download off: denied
+    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true" })
+    expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(false)
+    // both on: allowed
+    setEnv({ OPENCODE_NETWORK_PHONE_HOME: "true", OPENCODE_NETWORK_LSP_DOWNLOAD: "true" })
+    expect(NetworkPolicy.allows("lsp_download", "github.com")).toBe(true)
   })
 
   test("config block (OPENCODE_CONFIG_CONTENT) is honored and env wins over it", () => {

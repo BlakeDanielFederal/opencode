@@ -31,6 +31,7 @@ export type Category =
   | "ui_upstream"
   | "remote_skills"
   | "github_account"
+  | "lsp_download"
 
 /** Hosts each category may contact when its toggle is on. */
 export const CategoryHosts: Record<Category, readonly string[]> = {
@@ -41,6 +42,7 @@ export const CategoryHosts: Record<Category, readonly string[]> = {
   ui_upstream: ["app.opencode.ai"],
   remote_skills: [], // arbitrary user-supplied URLs; gated at the call site, not by host
   github_account: ["api.opencode.ai", "opencode.ai"],
+  lsp_download: ["github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com", "api.releases.hashicorp.com"],
 }
 
 export interface PolicyConfig {
@@ -52,6 +54,7 @@ export interface PolicyConfig {
   readonly ui_upstream: boolean
   readonly remote_skills: boolean
   readonly github_account: boolean
+  readonly lsp_download: boolean
   readonly allow: readonly string[]
   readonly strip_attribution: boolean
 }
@@ -65,6 +68,7 @@ export const defaultPolicy: PolicyConfig = {
   ui_upstream: false,
   remote_skills: false,
   github_account: false,
+  lsp_download: false,
   allow: [],
   strip_attribution: true,
 }
@@ -87,6 +91,7 @@ type NetworkInfo = {
   ui_upstream?: boolean
   remote_skills?: boolean
   github_account?: boolean
+  lsp_download?: boolean
   allow?: readonly string[]
   strip_attribution?: boolean
 }
@@ -158,6 +163,7 @@ export function resolvePolicy(): PolicyConfig {
     ui_upstream: envBool("OPENCODE_NETWORK_UI_UPSTREAM") ?? merged.ui_upstream ?? defaultPolicy.ui_upstream,
     remote_skills: envBool("OPENCODE_NETWORK_REMOTE_SKILLS") ?? merged.remote_skills ?? defaultPolicy.remote_skills,
     github_account: envBool("OPENCODE_NETWORK_GITHUB_ACCOUNT") ?? merged.github_account ?? defaultPolicy.github_account,
+    lsp_download: envBool("OPENCODE_NETWORK_LSP_DOWNLOAD") ?? merged.lsp_download ?? defaultPolicy.lsp_download,
     allow: process.env["OPENCODE_NETWORK_ALLOW"]
       ? process.env["OPENCODE_NETWORK_ALLOW"].split(",").map((s) => s.trim()).filter(Boolean)
       : (merged.allow ?? defaultPolicy.allow),

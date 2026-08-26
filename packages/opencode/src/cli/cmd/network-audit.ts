@@ -16,6 +16,7 @@ const CATEGORIES = [
   "ui_upstream",
   "remote_skills",
   "github_account",
+  "lsp_download",
   "strip_attribution",
 ] as const
 
