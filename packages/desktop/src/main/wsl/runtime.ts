@@ -5,6 +5,7 @@ import * as pty from "@lydell/node-pty"
 import type { WslDistroProbe, WslInstalledDistro, WslOnlineDistro, WslRuntimeCheck } from "../../preload/types"
 import { wslTerminalArgs } from "./policy"
 import { nativeT } from "../native-translations"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
 export type WslCommandLine = {
   stream: "stdout" | "stderr"
@@ -265,6 +266,18 @@ export async function installWslDistro(name: string, opts?: RunWslOptions) {
 }
 
 export async function installWslOpencode(version: string, distro: string, opts?: RunWslOptions) {
+  // Privacy hardening: this pipes the opencode.ai/install shell script to bash.
+  // It is third-party egress (an install/update path) — default-deny unless the
+  // user opts in via network.autoupdate (which also gates CLI/desktop auto-update
+  // from GitHub releases).
+  if (!NetworkPolicy.allows("autoupdate", "opencode.ai")) {
+    throw new Error(
+      nativeT("desktop.updater.dialog.checkFailed.message") +
+        " — WSL opencode install is blocked by the network policy. It fetches https://opencode.ai/install, " +
+        "which is non-LLM egress. To allow it, enable network.autoupdate (set network.autoupdate: true, or " +
+        "OPENCODE_NETWORK_AUTOUPDATE=true with phone_home on) in your config.",
+    )
+  }
   return runInteractiveCommand(
     resolveSystem32Command("wsl.exe"),
     wslArgs(

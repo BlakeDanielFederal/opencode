@@ -17,6 +17,13 @@ import { Reference } from "@opencode-ai/core/reference"
 import { SkillV2 } from "@opencode-ai/core/skill"
 import { Effect, Layer } from "effect"
 import { tempLocationLayer } from "../fixture/location"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+
+// The hardened app strips opencode's attribution headers (HTTP-Referer, X-Title,
+// X-Source) from provider requests by default (network.strip_attribution). These
+// plugin tests verify the legacy attribution behavior, so opt into it being set.
+process.env["OPENCODE_NETWORK_STRIP_ATTRIBUTION"] = "false"
+NetworkPolicy.resetPolicyCache()
 
 const npmLayer = Layer.succeed(
   Npm.Service,

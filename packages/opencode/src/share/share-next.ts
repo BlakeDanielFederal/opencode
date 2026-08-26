@@ -19,8 +19,16 @@ import { SessionShareTable } from "@opencode-ai/core/share/sql"
 import { ProviderV2 } from "@opencode-ai/core/provider"
 import { ModelV2 } from "@opencode-ai/core/model"
 import { EventV2 } from "@opencode-ai/core/event"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
 
 const disabled = process.env["OPENCODE_DISABLE_SHARE"] === "true" || process.env["OPENCODE_DISABLE_SHARE"] === "1"
+
+// Privacy hardening: sharing uploads session contents to the opencode.ai console,
+// which is third-party egress. Default-deny unless the user opts in via the
+// `network.share` config (or OPENCODE_NETWORK_SHARE env).
+function shareDisabled() {
+  return disabled || !NetworkPolicy.allows("share")
+}
 
 export type Api = {
   create: string
@@ -123,7 +131,7 @@ const layer = Layer.effect(
 
     function sync(sessionID: SessionID, data: Data[]) {
       return Effect.gen(function* () {
-        if (disabled) return
+        if (shareDisabled()) return
         const share = yield* getCached(sessionID)
         if (!share) return
 
@@ -161,7 +169,7 @@ const layer = Layer.effect(
           ),
         )
 
-        if (disabled) return cache
+        if (shareDisabled()) return cache
 
         const watch = <D extends EventV2.Definition>(
           def: D,
@@ -245,7 +253,7 @@ const layer = Layer.effect(
     })
 
     const flush = Effect.fn("ShareNext.flush")(function* (sessionID: SessionID) {
-      if (disabled) return
+      if (shareDisabled()) return
       const s = yield* InstanceState.get(state)
       const queued = s.queue.get(sessionID)
       if (!queued) return
@@ -259,7 +267,7 @@ const layer = Layer.effect(
       const res = yield* HttpClientRequest.post(`${req.baseUrl}${req.api.sync(share.id)}`).pipe(
         HttpClientRequest.setHeaders(req.headers),
         HttpClientRequest.bodyJson({ secret: share.secret, data: Array.from(queued.values()) }),
-        Effect.flatMap((r) => http.execute(r)),
+        Effect.flatMap((r) => NetworkPolicy.networkFetch("share", r, http)),
       )
 
       if (res.status >= 400) {
@@ -299,7 +307,7 @@ const layer = Layer.effect(
     })
 
     const init = Effect.fn("ShareNext.init")(function* () {
-      if (disabled) return
+      if (shareDisabled()) return
       yield* InstanceState.get(state)
     })
 
@@ -308,13 +316,13 @@ const layer = Layer.effect(
     })
 
     const create = Effect.fn("ShareNext.create")(function* (sessionID: SessionID) {
-      if (disabled) return { id: "", url: "", secret: "" }
+      if (shareDisabled()) return { id: "", url: "", secret: "" }
       yield* Effect.logInfo("creating share", { sessionID: sessionID })
       const req = yield* request()
       const result = yield* HttpClientRequest.post(`${req.baseUrl}${req.api.create}`).pipe(
         HttpClientRequest.setHeaders(req.headers),
         HttpClientRequest.bodyJson({ sessionID }),
-        Effect.flatMap((r) => httpOk.execute(r)),
+        Effect.flatMap((r) => NetworkPolicy.networkFetch("share", r, http)),
         Effect.flatMap(HttpClientResponse.schemaBodyJson(ShareSchema)),
       )
       yield* db
@@ -336,7 +344,7 @@ const layer = Layer.effect(
     })
 
     const remove = Effect.fn("ShareNext.remove")(function* (sessionID: SessionID) {
-      if (disabled) return
+      if (shareDisabled()) return
       yield* Effect.logInfo("removing share", { sessionID: sessionID })
       const s = yield* InstanceState.get(state)
       const share = yield* getCached(sessionID)
@@ -350,7 +358,7 @@ const layer = Layer.effect(
       yield* HttpClientRequest.delete(`${req.baseUrl}${req.api.remove(share.id)}`).pipe(
         HttpClientRequest.setHeaders(req.headers),
         HttpClientRequest.bodyJson({ secret: share.secret }),
-        Effect.flatMap((r) => httpOk.execute(r)),
+        Effect.flatMap((r) => NetworkPolicy.networkFetch("share", r, http)),
       )
 
       yield* db.delete(SessionShareTable).where(eq(SessionShareTable.session_id, sessionID)).run().pipe(Effect.orDie)

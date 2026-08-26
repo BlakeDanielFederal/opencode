@@ -7,6 +7,23 @@ import { mapValues, mergeDeep, omit, pickBy, sortBy } from "remeda"
 import { NoSuchModelError, type Provider as SDK } from "ai"
 import { Npm } from "@opencode-ai/core/npm"
 import { Hash } from "@opencode-ai/core/util/hash"
+import { NetworkPolicy } from "@opencode-ai/core/network/policy"
+
+/**
+ * Provider attribution headers (HTTP-Referer, X-Title, X-Source) identify the
+ * app as opencode to the LLM provider. Strip them by default
+ * (network.strip_attribution) to avoid leaking the tool identity to third-party
+ * providers unless the user opts in. Each helper returns {} when stripped.
+ */
+function refererHeader(cased = "HTTP-Referer"): Record<string, string> {
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "https://opencode.ai/" }
+}
+function titleHeader(cased = "X-Title"): Record<string, string> {
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
+}
+function sourceHeader(cased = "X-Source"): Record<string, string> {
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
+}
 import { Plugin } from "../plugin"
 import { serviceUse } from "@opencode-ai/core/effect/service-use"
 import { type LanguageModelV3 } from "@ai-sdk/provider"
@@ -464,9 +481,9 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
-            "X-Source": "opencode",
+            ...refererHeader(),
+            ...titleHeader(),
+            ...sourceHeader(),
           },
         },
       }),
@@ -475,8 +492,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
+            ...refererHeader(),
+            ...titleHeader(),
           },
         },
       }),
@@ -485,8 +502,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: provider.source === "config",
         options: {
           headers: {
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
+            ...refererHeader(),
+            ...titleHeader(),
             "X-BILLING-INVOKE-ORIGIN": "OpenCode",
           },
         },
@@ -496,8 +513,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "http-referer": "https://opencode.ai/",
-            "x-title": "opencode",
+            ...refererHeader("http-referer"),
+            ...titleHeader("x-title"),
           },
         },
       }),
@@ -601,8 +618,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
+            ...refererHeader(),
+            ...titleHeader(),
           },
         },
       }),
@@ -871,8 +888,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://opencode.ai/",
-            "X-Title": "opencode",
+            ...refererHeader(),
+            ...titleHeader(),
           },
         },
       }),

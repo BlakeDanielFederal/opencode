@@ -11,6 +11,7 @@ import { ConfigFormatterV1 } from "./formatter"
 import { ConfigLayoutV1 } from "./layout"
 import { ConfigLSPV1 } from "./lsp"
 import { ConfigMCPV1 } from "./mcp"
+import { ConfigNetwork } from "../../config/network"
 import { ConfigPermissionV1 } from "./permission"
 import { ConfigPluginV1 } from "./plugin"
 import { ConfigProviderV1 } from "./provider"
@@ -187,6 +188,10 @@ export const Info = Schema.Struct({
       }),
     }),
   ),
+  network: Schema.optional(ConfigNetwork.Info).annotate({
+    description:
+      "Privacy/network-egress controls. Default-deny: no third-party traffic except configured LLM providers and MCP servers. Project configs cannot relax a global deny.",
+  }),
 }).annotate({ identifier: "Config" })
 
 export type Info = DeepMutable<Schema.Schema.Type<typeof Info>>
