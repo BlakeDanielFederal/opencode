@@ -218,11 +218,23 @@ const layer = Layer.effect(
       return text
     })
 
+    // opencode-hosted providers are dropped from the catalog so they can never
+    // be selected (the fork only uses user-configured providers, e.g. Ollama).
+    const BLOCKED_HOSTED_PROVIDERS = new Set(["opencode", "opencode-go", "opencode-zen"])
+    const dropHosted = (record: Record<string, Provider>): Record<string, Provider> => {
+      let filtered = false
+      for (const id of Object.keys(record)) if (BLOCKED_HOSTED_PROVIDERS.has(id)) filtered = true
+      if (!filtered) return record
+      const out: Record<string, Provider> = {}
+      for (const [id, p] of Object.entries(record)) if (!BLOCKED_HOSTED_PROVIDERS.has(id)) out[id] = p
+      return out
+    }
+
     const populate = Effect.gen(function* () {
       const fromDisk = yield* loadFromDisk
-      if (fromDisk) return fromDisk
+      if (fromDisk) return dropHosted(fromDisk)
       const snapshot = yield* loadSnapshot
-      if (snapshot) return snapshot
+      if (snapshot) return dropHosted(snapshot)
       if (Flag.OPENCODE_DISABLE_MODELS_FETCH || !NetworkPolicy.allows("models_fetch")) return {}
       // Flock is cross-process: concurrent opencode CLIs can race on this cache file.
       const text = yield* Effect.scoped(
@@ -231,7 +243,7 @@ const layer = Layer.effect(
           return yield* fetchAndWrite()
         }),
       )
-      return JSON.parse(text) as Record<string, Provider>
+      return dropHosted(JSON.parse(text) as Record<string, Provider>)
     }).pipe(Effect.withSpan("ModelsDev.populate"), Effect.orDie)
 
     const [cachedGet, invalidate] = yield* Effect.cachedInvalidateWithTTL(populate, Duration.infinity)
