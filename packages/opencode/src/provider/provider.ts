@@ -16,13 +16,13 @@ import { NetworkPolicy } from "@freecode-ai/core/network/policy"
  * providers unless the user opts in. Each helper returns {} when stripped.
  */
 function refererHeader(cased = "HTTP-Referer"): Record<string, string> {
-  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "https://opencode.ai/" }
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "https://freecode.ai/" }
 }
 function titleHeader(cased = "X-Title"): Record<string, string> {
-  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "freecode" }
 }
 function sourceHeader(cased = "X-Source"): Record<string, string> {
-  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "opencode" }
+  return NetworkPolicy.getPolicy().strip_attribution ? {} : { [cased]: "freecode" }
 }
 import { Plugin } from "../plugin"
 import { serviceUse } from "@freecode-ai/core/effect/service-use"
@@ -504,7 +504,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
           headers: {
             ...refererHeader(),
             ...titleHeader(),
-            "X-BILLING-INVOKE-ORIGIN": "OpenCode",
+            "X-BILLING-INVOKE-ORIGIN": "FreeCode",
           },
         },
       }),
@@ -640,7 +640,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
       const directory = yield* InstanceState.directory
 
       const aiGatewayHeaders = {
-        "User-Agent": `opencode/${InstallationVersion} gitlab-ai-provider/${GITLAB_PROVIDER_VERSION} (${os.platform()} ${os.release()}; ${os.arch()})`,
+        "User-Agent": `freecode/${InstallationVersion} gitlab-ai-provider/${GITLAB_PROVIDER_VERSION} (${os.platform()} ${os.release()}; ${os.arch()})`,
         "anthropic-beta": "context-1m-2025-08-07",
         ...providerConfig?.options?.aiGatewayHeaders,
       }
@@ -773,7 +773,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           apiKey,
           headers: {
-            "User-Agent": `opencode/${InstallationVersion} cloudflare-workers-ai (${os.platform()} ${os.release()}; ${os.arch()})`,
+            "User-Agent": `freecode/${InstallationVersion} cloudflare-workers-ai (${os.platform()} ${os.release()}; ${os.arch()})`,
           },
         },
         async getModel(sdk: any, modelID: string) {
@@ -842,7 +842,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         skipCache: input.options?.skipCache,
         collectLog: input.options?.collectLog,
         headers: {
-          "User-Agent": `opencode/${InstallationVersion} cloudflare-ai-gateway (${os.platform()} ${os.release()}; ${os.arch()})`,
+          "User-Agent": `freecode/${InstallationVersion} cloudflare-ai-gateway (${os.platform()} ${os.release()}; ${os.arch()})`,
         },
       }
 

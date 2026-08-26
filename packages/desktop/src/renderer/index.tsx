@@ -53,7 +53,7 @@ async function maybeInitSentry() {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
-    release: import.meta.env.VITE_SENTRY_RELEASE ?? `desktop@${pkg.version}`,
+    release: import.meta.env.VITE_SENTRY_RELEASE ?? `freecode-desktop@${pkg.version}`,
     initialScope: {
       tags: {
         platform: "desktop",
@@ -76,7 +76,7 @@ void maybeInitSentry()
 const [updaterState, setUpdaterState] = createSignal<UpdaterState>({ status: "disabled" })
 void window.api.updater.subscribe(setUpdaterState)
 
-const deepLinkEvent = "opencode:deep-link"
+const deepLinkEvent = "freecode:deep-link"
 
 type DesktopWindowState = {
   id?: string

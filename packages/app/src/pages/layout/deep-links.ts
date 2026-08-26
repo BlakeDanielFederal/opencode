@@ -1,4 +1,4 @@
-export const deepLinkEvent = "opencode:deep-link"
+export const deepLinkEvent = "freecode:deep-link"
 
 const parseUrl = (input: string) => {
   if (!input.startsWith("opencode://")) return
@@ -36,13 +36,13 @@ export const collectOpenProjectDeepLinks = (urls: string[]) =>
 export const collectNewSessionDeepLinks = (urls: string[]) =>
   urls.map(parseNewSessionDeepLink).filter((link): link is { directory: string; prompt?: string } => !!link)
 
-type OpenCodeWindow = Window & {
+type FreeCodeWindow = Window & {
   __FREECODE__?: {
     deepLinks?: string[]
   }
 }
 
-export const drainPendingDeepLinks = (target: OpenCodeWindow) => {
+export const drainPendingDeepLinks = (target: FreeCodeWindow) => {
   const pending = target.__FREECODE__?.deepLinks ?? []
   if (pending.length === 0) return []
   if (target.__FREECODE__) target.__FREECODE__.deepLinks = []

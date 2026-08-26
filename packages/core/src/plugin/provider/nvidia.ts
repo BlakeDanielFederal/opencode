@@ -14,7 +14,7 @@ export const NvidiaPlugin = define({
           evt.provider.update(item.provider.id, (provider) => {
             setReferer(provider.request.headers)
             setTitle(provider.request.headers)
-            provider.request.headers["X-BILLING-INVOKE-ORIGIN"] ??= "OpenCode"
+            provider.request.headers["X-BILLING-INVOKE-ORIGIN"] ??= "FreeCode"
           })
         }
       }),

@@ -134,7 +134,7 @@ if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
-    release: import.meta.env.VITE_SENTRY_RELEASE ?? `web@${pkg.version}`,
+    release: import.meta.env.VITE_SENTRY_RELEASE ?? `freecode-web@${pkg.version}`,
     initialScope: {
       tags: {
         platform: "web",

@@ -1945,7 +1945,7 @@ test("parseManagedPlist strips MDM metadata keys", async () => {
     ConfigParse.jsonc(
       await ConfigManaged.parseManagedPlist(
         JSON.stringify({
-          PayloadDisplayName: "OpenCode Managed",
+          PayloadDisplayName: "FreeCode Managed",
           PayloadIdentifier: "ai.opencode.managed.test",
           PayloadType: "ai.opencode.managed",
           PayloadUUID: "AAAA-BBBB-CCCC",

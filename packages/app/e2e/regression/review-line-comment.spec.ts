@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test"
 import { base64Encode } from "@freecode-ai/core/util/encode"
-import { mockOpenCodeServer } from "../utils/mock-server"
+import { mockFreeCodeServer } from "../utils/mock-server"
 import { expectAppVisible, expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/OpenCode/ReviewLineCommentRegression"
+const directory = "C:/FreeCode/ReviewLineCommentRegression"
 const sessionID = "ses_review_line_comment_regression"
 const title = "Review line comment regression"
 
@@ -87,7 +87,7 @@ test("stages a submitted line comment in the prompt context", async ({ page }) =
 
 async function openReview(page: Page) {
   await page.setViewportSize({ width: 700, height: 900 })
-  await mockOpenCodeServer(page, {
+  await mockFreeCodeServer(page, {
     protocol: "v2",
     directory,
     project: {

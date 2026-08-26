@@ -513,7 +513,7 @@ name: opencode-skill
 description: A skill in the .freecode/skill directory.
 ---
 
-# OpenCode Skill
+# FreeCode Skill
 `,
               ),
             ]),
@@ -560,7 +560,7 @@ name: opencode-skill
 description: A skill in the .freecode/skill directory.
 ---
 
-# OpenCode Skill
+# FreeCode Skill
 `,
               ),
               Bun.write(
@@ -570,7 +570,7 @@ name: opencode-skill
 description: A skill in the .freecode/skills directory.
 ---
 
-# OpenCode Skill
+# FreeCode Skill
 `,
               ),
             ]),

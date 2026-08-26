@@ -4,7 +4,7 @@ import { Spec } from "../framework/spec"
 declare const FREECODE_CLI_NAME: string | undefined
 
 export const Commands = Spec.make(typeof FREECODE_CLI_NAME === "string" ? FREECODE_CLI_NAME : "opencode", {
-  description: "OpenCode 2.0 preview command line interface",
+  description: "FreeCode 2.0 preview command line interface",
   commands: [
     Spec.make("api", {
       description: "Make a request to the running server",

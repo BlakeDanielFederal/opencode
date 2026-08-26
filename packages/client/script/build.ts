@@ -13,8 +13,8 @@ await Effect.runPromise(
         emitPromise(contract, {
           outputTypes: {
             "events.subscribe": {
-              name: "OpenCodeEventEncoded",
-              import: 'import type { OpenCodeEventEncoded } from "@freecode-ai/protocol/groups/event"',
+              name: "FreeCodeEventEncoded",
+              import: 'import type { FreeCodeEventEncoded } from "@freecode-ai/protocol/groups/event"',
             },
           },
         }),

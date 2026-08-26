@@ -153,9 +153,9 @@ describe("attribution headers", () => {
     setTitle(headers)
     setSource(headers)
     expect(headers).toEqual({
-      "HTTP-Referer": "https://opencode.ai/",
-      "X-Title": "opencode",
-      "X-Source": "opencode",
+      "HTTP-Referer": "https://freecode.ai/",
+      "X-Title": "freecode",
+      "X-Source": "freecode",
     })
   })
 
@@ -181,6 +181,6 @@ describe("attribution headers", () => {
     const headers: Record<string, string> = {}
     setReferer(headers, "http-referer")
     setTitle(headers, "x-title")
-    expect(headers).toEqual({ "http-referer": "https://opencode.ai/", "x-title": "opencode" })
+    expect(headers).toEqual({ "http-referer": "https://freecode.ai/", "x-title": "freecode" })
   })
 })
